@@ -29,10 +29,11 @@
 ## Module 5 — Xử lý Hồ sơ Hành chính (Staff Processing)
 
 - **Bàn làm việc Cán bộ (Staff Workstation)**: Danh sách hồ sơ phân loại theo trạng thái (Chờ tiếp nhận, Đang xử lý, Cần bổ sung, Đã hoàn tất, Đã từ chối).
-- **Tiếp nhận hồ sơ (`IN_PROGRESS`)**: Cán bộ kiểm tra tính hợp lệ ban đầu của hồ sơ và chuyển sang giai đoạn thụ lý.
-- **Yêu cầu bổ sung (`NEED_REVISION`)**: Bắt buộc nhập rõ nội dung cần sửa đổi/bổ sung để người dân thực hiện.
-- **Từ chối giải quyết (`REJECTED`)**: Bắt buộc nhập lý do từ chối và căn cứ pháp lý.
-- **Phê duyệt & Hoàn tất (`COMPLETED`)**: Xác nhận hoàn tất thủ tục, cho phép đính kèm file kết quả/giấy tờ bản điện tử gửi cho người dân.
+- **Tiếp nhận hồ sơ (`SUBMITTED` ➔ `RECEIVED`)**: Cán bộ kiểm tra tính hợp lệ ban đầu của hồ sơ và nhận phân công thụ lý.
+- **Chuyển xử lý (`RECEIVED` / `RESUBMITTED` ➔ `PROCESSING`)**: Chuyển hồ sơ vào giai đoạn thẩm định chuyên môn.
+- **Yêu cầu bổ sung (`RECEIVED` / `PROCESSING` / `RESUBMITTED` ➔ `NEED_REVISION`)**: Bắt buộc nhập rõ nội dung cần sửa đổi/bổ sung để người dân thực hiện.
+- **Từ chối giải quyết (`SUBMITTED` / `RECEIVED` / `PROCESSING` / `RESUBMITTED` ➔ `REJECTED`)**: Bắt buộc nhập lý do từ chối và căn cứ pháp lý.
+- **Phê duyệt & Hoàn tất (`PROCESSING` ➔ `COMPLETED`)**: Xác nhận hoàn tất thủ tục, cho phép đính kèm file kết quả/giấy tờ bản điện tử gửi cho người dân.
 
 ## Module 6 — Nhật ký Xử lý Hồ sơ (Audit Log / Application History)
 
@@ -70,14 +71,14 @@
 ## Module 11 — Kênh Hỗ Trợ Khẩn Cấp Trực Tiếp Cán Bộ - Công Dân (Live Support Chat)
 
 - **Mục đích nghiệp vụ**: Cung cấp kênh trao đổi trực tiếp, tức thời khi người dân gặp vướng mắc, sự cố đột xuất hoặc vướng mắc kỹ thuật trong quá trình nộp hồ sơ, đóng vai trò giải quyết sự vụ khẩn cấp song song với Trợ lý ảo AI.
-- **Cơ chế phân bổ cán bộ (Exclusive Random Assignment)**:
-  - Khi người dân mở cửa sổ chat hỗ trợ, nếu chưa có phiên nào đang mở (`OPEN`), hệ thống tự động chọn ngẫu nhiên một Cán bộ phụ trách (`ROLE_STAFF`) có sẵn trong hệ thống và khởi tạo phiên kết nối.
-  - Sau khi phiên đã được tiếp nhận và gán cho một cán bộ cụ thể, **chỉ duy nhất cán bộ đó (`ROLE_STAFF`)** mới nhìn thấy cuộc hội thoại này trên danh sách của mình; Admin và các cán bộ khác hoàn toàn không có quyền xem hay trả lời tin nhắn hỗ trợ.
+- **Cơ chế tiếp nhận & gán độc quyền (First-Claim Exclusive Assignment)**:
+  - Khi người dân mở cửa sổ chat hỗ trợ, nếu chưa có phiên nào đang mở (`OPEN`), hệ thống khởi tạo phiên mới ở hàng chờ (`staff = null`) để các cán bộ trực ban (`ROLE_STAFF`) nhìn thấy.
+  - Ngay khi cán bộ đầu tiên gửi phản hồi, phiên được gán độc quyền cho cán bộ đó (`staff = currentUser`); **chỉ duy nhất cán bộ đó (`ROLE_STAFF`)** và công dân mới có quyền xem/trả lời tiếp; Admin và các cán bộ khác hoàn toàn bị chặn truy cập.
 - **Trao đổi đa phương tiện (File & Image Upload)**:
-  - Cho phép người dân và cán bộ gửi tin nhắn văn bản kèm hình ảnh chụp lỗi màn hình (JPG, PNG) hoặc tài liệu mẫu / hướng dẫn (PDF, Word, Zip).
-  - Tệp được kiểm tra định dạng, giới hạn dung lượng và lưu trữ bảo mật qua hệ thống lưu trữ tệp backend.
+  - Cho phép người dân và cán bộ gửi tin nhắn văn bản kèm hình ảnh chụp lỗi màn hình (JPG, PNG) hoặc tài liệu mẫu / hướng dẫn (PDF, DOC, DOCX).
+  - Tệp được kiểm tra định dạng, giới hạn dung lượng và lưu trữ bảo mật qua hệ thống lưu trữ tệp backend (chống Path Traversal).
 - **Giao diện & Tiện ích người dùng**:
-  - **Công dân**: Nút Floating Action Button (FAB) màu cam-đỏ nổi bật góc dưới màn hình, tích hợp cửa sổ chat thu gọn tiện lợi, tự động đồng bộ tin nhắn qua cơ chế polling.
+  - **Công dân**: Nút Floating Action Button (FAB) góc dưới màn hình (chỉ hiển thị cho công dân / khách, ẩn với Staff/Admin), tích hợp cửa sổ chat thu gọn tiện lợi, tự động đồng bộ tin nhắn qua cơ chế polling.
   - **Cán bộ (`ROLE_STAFF`)**: Mục điều hướng riêng trên Sidebar ("Tin nhắn hỗ trợ (Khẩn cấp)") dẫn tới Workspace hỗ trợ chuyên biệt: danh sách người dân đang phụ trách bên trái và khung chat trực tiếp 2 chiều kèm nút "Hoàn tất hỗ trợ" bên phải. Role Admin không hiển thị menu này.
 
 

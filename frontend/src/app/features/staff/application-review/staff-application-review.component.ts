@@ -154,9 +154,7 @@ export class StaffApplicationReviewComponent implements OnInit {
       },
       error: (err) => {
         this.isLoading = false;
-        this.application.status = 'RECEIVED';
-        this.addHistory('RECEIVED', 'Cán bộ kiểm tra tính hợp lệ và tiếp nhận hồ sơ.');
-        this.message.success('Đã tiếp nhận hồ sơ thành công!');
+        this.message.error(err?.error?.message || 'Không thể tiếp nhận hồ sơ. Vui lòng thử lại.');
         this.cdr.detectChanges();
       }
     });
@@ -178,11 +176,9 @@ export class StaffApplicationReviewComponent implements OnInit {
         this.loadApplicationDetail();
         this.cdr.detectChanges();
       },
-      error: () => {
+      error: (err) => {
         this.isLoading = false;
-        this.application.status = 'PROCESSING';
-        this.addHistory('PROCESSING', 'Chuyển cán bộ chuyên trách thụ lý và xử lý nghiệp vụ.');
-        this.message.info('Hồ sơ đã chuyển sang trạng thái Đang xử lý.');
+        this.message.error(err?.error?.message || 'Không thể chuyển trạng thái xử lý. Vui lòng thử lại.');
         this.cdr.detectChanges();
       }
     });
@@ -222,13 +218,9 @@ export class StaffApplicationReviewComponent implements OnInit {
         this.loadApplicationDetail();
         this.cdr.detectChanges();
       },
-      error: () => {
+      error: (err) => {
         this.isLoading = false;
-        this.isRevisionModalVisible = false;
-        this.application.status = 'NEED_REVISION';
-        this.application.note = reason;
-        this.addHistory('NEED_REVISION', `Yêu cầu bổ sung: ${reason}`);
-        this.message.warning('Đã gửi thông báo yêu cầu công dân bổ sung hồ sơ!');
+        this.message.error(err?.error?.message || 'Không thể gửi yêu cầu bổ sung hồ sơ. Vui lòng thử lại.');
         this.cdr.detectChanges();
       }
     });
@@ -265,13 +257,9 @@ export class StaffApplicationReviewComponent implements OnInit {
         this.loadApplicationDetail();
         this.cdr.detectChanges();
       },
-      error: () => {
+      error: (err) => {
         this.isLoading = false;
-        this.isRejectModalVisible = false;
-        this.application.status = 'REJECTED';
-        this.application.note = reason;
-        this.addHistory('REJECTED', `Từ chối hồ sơ vì lý do: ${reason}`);
-        this.message.error('Đã từ chối giải quyết hồ sơ!');
+        this.message.error(err?.error?.message || 'Không thể từ chối hồ sơ. Vui lòng thử lại.');
         this.cdr.detectChanges();
       }
     });
@@ -301,12 +289,9 @@ export class StaffApplicationReviewComponent implements OnInit {
         this.loadApplicationDetail();
         this.cdr.detectChanges();
       },
-      error: () => {
+      error: (err) => {
         this.isLoading = false;
-        this.isApproveModalVisible = false;
-        this.application.status = 'COMPLETED';
-        this.addHistory('COMPLETED', 'Lãnh đạo cơ quan đã ký số phê duyệt kết quả giải quyết TTHC.');
-        this.message.success('Phê duyệt hoàn tất hồ sơ thành công! Bản điện tử đã được ban hành.');
+        this.message.error(err?.error?.message || 'Không thể phê duyệt hoàn tất hồ sơ. Vui lòng thử lại.');
         this.cdr.detectChanges();
       }
     });

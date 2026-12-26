@@ -80,8 +80,9 @@ export class StaffService {
       citizenIdCard: app.applicantIdCard || (app.citizen ? (app.citizen.identityCardNumber || app.citizen.citizenIdCard) : app.citizenIdCard),
       history: (app.historyList || app.history || []).map((h: any) => ({
         ...h,
-        actionBy: h.performerName || h.actionBy || 'Cán bộ thụ lý',
-        comment: h.notes || h.comment || h.action
+        actionBy: h.actionByUserFullName || h.actionByUserName || h.performerName || h.actionBy || 'Cán bộ thụ lý',
+        comment: h.comments || h.notes || h.comment || h.actionName || h.action,
+        createdAt: h.actionTime || h.createdAt
       }))
     };
   }

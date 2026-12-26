@@ -25,17 +25,24 @@ export class AuthService {
 
   private initAuthState(): void {
     const token = this.tokenService.getToken();
-    if (token) {
-      const storedUser = localStorage.getItem('current_user');
-      if (storedUser) {
-        try {
-          const user: User = JSON.parse(storedUser);
-          this.currentUser.set(user);
-          this.isAuthenticated.set(true);
-        } catch {
-          this.logout();
-        }
+    if (!token || this.tokenService.isTokenExpired(token)) {
+      if (token || localStorage.getItem('current_user')) {
+        this.clearSession();
       }
+      return;
+    }
+
+    const storedUser = localStorage.getItem('current_user');
+    if (storedUser) {
+      try {
+        const user: User = JSON.parse(storedUser);
+        this.currentUser.set(user);
+        this.isAuthenticated.set(true);
+      } catch {
+        this.clearSession();
+      }
+    } else {
+      this.clearSession();
     }
   }
 
@@ -94,11 +101,15 @@ export class AuthService {
     this.isAuthenticated.set(true);
   }
 
-  logout(): void {
+  clearSession(): void {
     this.tokenService.removeToken();
     localStorage.removeItem('current_user');
     this.currentUser.set(null);
     this.isAuthenticated.set(false);
+  }
+
+  logout(): void {
+    this.clearSession();
     this.router.navigate(['/auth/login']);
   }
 

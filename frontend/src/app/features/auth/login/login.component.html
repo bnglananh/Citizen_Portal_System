@@ -79,10 +79,16 @@
     </button>
   </form>
 
-  <!-- Quick Admin Account Button -->
+  <!-- Quick Demo Accounts Buttons -->
   <div class="demo-accounts-section">
-    <span class="demo-label">Tài khoản Quản trị hệ thống:</span>
+    <span class="demo-label">Tài khoản đăng nhập nhanh theo vai trò:</span>
     <div class="demo-btns">
+      <button type="button" class="demo-tag citizen-tag" (click)="fillQuickAccount('citizen')">
+        <i nz-icon nzType="user"></i> Công dân (citizen / citizen123)
+      </button>
+      <button type="button" class="demo-tag staff-tag" (click)="fillQuickAccount('staff')">
+        <i nz-icon nzType="audit"></i> Cán bộ (staff / staff123)
+      </button>
       <button type="button" class="demo-tag admin-tag" (click)="fillQuickAccount('admin')">
         <i nz-icon nzType="safety-certificate"></i> Quản trị viên (admin / admin123)
       </button>

@@ -88,6 +88,7 @@ public class DataInitializer implements CommandLineRunner {
     private void initUsers() {
         Role adminRole = roleRepository.findByName(RoleType.ROLE_ADMIN).orElseThrow();
         Role staffRole = roleRepository.findByName(RoleType.ROLE_STAFF).orElseThrow();
+        Role citizenRole = roleRepository.findByName(RoleType.ROLE_CITIZEN).orElseThrow();
 
         // 1. Admin (Quản trị viên & có quyền Cán bộ)
         if (userRepository.findByUsername("admin").isEmpty()) {
@@ -110,7 +111,7 @@ public class DataInitializer implements CommandLineRunner {
         if (userRepository.findByUsername("staff").isEmpty()) {
             User staff = User.builder()
                     .username("staff")
-                    .password(passwordEncoder.encode("Staff@123"))
+                    .password(passwordEncoder.encode("staff123"))
                     .fullName("Nguyễn Thị Mai (Cán Bộ Tiếp Nhận)")
                     .email("staff@dichvucong.gov.vn")
                     .phoneNumber("0908765432")
@@ -120,7 +121,7 @@ public class DataInitializer implements CommandLineRunner {
                     .roles(new HashSet<>(Collections.singletonList(staffRole)))
                     .build();
             userRepository.save(staff);
-            log.info("Khởi tạo tài khoản Cán bộ: staff / Staff@123");
+            log.info("Khởi tạo tài khoản Cán bộ: staff / staff123");
         }
 
         if (userRepository.findByUsername("staff_001").isEmpty()) {
@@ -137,6 +138,23 @@ public class DataInitializer implements CommandLineRunner {
                     .build();
             userRepository.save(staff001);
             log.info("Khởi tạo tài khoản Cán bộ: staff_001 / Staff@123");
+        }
+
+        // 3. Citizen (Người dân mẫu)
+        if (userRepository.findByUsername("citizen").isEmpty()) {
+            User citizen = User.builder()
+                    .username("citizen")
+                    .password(passwordEncoder.encode("citizen123"))
+                    .fullName("Nguyễn Văn A")
+                    .email("citizen@gmail.com")
+                    .phoneNumber("0912345678")
+                    .identityCardNumber("079099000123")
+                    .address("123 Tân Kỳ Tân Quý, Phường Tân Phú, TP. Hồ Chí Minh")
+                    .active(true)
+                    .roles(new HashSet<>(Collections.singletonList(citizenRole)))
+                    .build();
+            userRepository.save(citizen);
+            log.info("Khởi tạo tài khoản Công dân: citizen / citizen123");
         }
     }
 

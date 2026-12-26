@@ -222,7 +222,9 @@
     <!-- AI Chatbot Assistant Widget -->
     <app-chatbot-widget></app-chatbot-widget>
 
-    <!-- Urgent Direct Support Chat Widget -->
-    <app-support-chat-widget></app-support-chat-widget>
+    <!-- Urgent Direct Support Chat Widget (Citizen only) -->
+    @if (!isStaff && !isAdmin) {
+      <app-support-chat-widget></app-support-chat-widget>
+    }
   </nz-layout>
 </nz-layout>

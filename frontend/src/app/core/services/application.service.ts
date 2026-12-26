@@ -81,8 +81,8 @@ export class ApplicationService {
   }
 
   getApplicationHistory(id: number): Observable<ApplicationHistory[]> {
-    return this.http.get<ApiResponse<ApplicationHistory[]>>(`${this.baseUrl}/${id}/history`).pipe(
-      map(res => res.data || [])
+    return this.http.get<ApiResponse<any[]>>(`${this.baseUrl}/${id}/history`).pipe(
+      map(res => (res.data || []).map((h: any) => this.normalizeHistoryItem(h)))
     );
   }
 
@@ -108,11 +108,16 @@ export class ApplicationService {
       citizenName: app.applicantName || (app.citizen ? app.citizen.fullName : app.citizenName),
       citizenPhone: app.applicantPhone || (app.citizen ? app.citizen.phoneNumber : app.citizenPhone),
       citizenIdCard: app.applicantIdCard || (app.citizen ? (app.citizen.identityCardNumber || app.citizen.citizenIdCard) : app.citizenIdCard),
-      history: (app.historyList || app.history || []).map((h: any) => ({
-        ...h,
-        actionBy: h.performerName || h.actionBy || 'Hệ thống',
-        comment: h.notes || h.comment || h.action
-      }))
+      history: (app.historyList || app.history || []).map((h: any) => this.normalizeHistoryItem(h))
+    };
+  }
+
+  private normalizeHistoryItem(h: any): ApplicationHistory {
+    return {
+      ...h,
+      actionBy: h.actionByUserFullName || h.actionByUserName || h.performerName || h.actionBy || 'Hệ thống',
+      comment: h.comments || h.notes || h.comment || h.actionName || h.action,
+      createdAt: h.actionTime || h.createdAt
     };
   }
 }

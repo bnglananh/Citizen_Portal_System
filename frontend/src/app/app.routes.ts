@@ -79,10 +79,10 @@ export const routes: Routes = [
     ],
   },
 
-  // 3. CITIZEN PORTAL ROUTES (Unified Workspace Sidebar)
+  // 3. CITIZEN PORTAL ROUTES (Main Top-Navigation Portal)
   {
     path: 'citizen',
-    component: AdminLayoutComponent,
+    component: MainLayoutComponent,
     canActivate: [authGuard],
     children: [
       {

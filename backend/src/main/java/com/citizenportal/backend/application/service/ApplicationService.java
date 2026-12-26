@@ -324,15 +324,25 @@ public class ApplicationService {
         Application application = applicationRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Application", "id", id));
 
-        ApplicationStatus targetStatus;
+        String action = request.getAction().trim().toUpperCase();
+        ApplicationStatus targetStatus = switch (action) {
+            case "RECEIVE" -> ApplicationStatus.RECEIVED;
+            case "PROCESS" -> ApplicationStatus.PROCESSING;
+            case "REQUEST_REVISION" -> ApplicationStatus.NEED_REVISION;
+            case "REJECT" -> ApplicationStatus.REJECTED;
+            case "COMPLETE" -> ApplicationStatus.COMPLETED;
+            default -> throw new BadRequestException("Hành động xử lý không hợp lệ: " + request.getAction());
+        };
+
+        validateStatusTransition(application, targetStatus);
+
         String actionName;
         String notificationTitle;
         String notificationContent;
         String notificationType = "STATUS_CHANGE";
 
-        switch (request.getAction().trim().toUpperCase()) {
+        switch (action) {
             case "RECEIVE":
-                targetStatus = ApplicationStatus.RECEIVED;
                 actionName = "Tiếp nhận hồ sơ";
                 application.setAssignedStaff(staff);
                 notificationTitle = "Hồ sơ đã được tiếp nhận - " + application.getApplicationCode();
@@ -340,8 +350,10 @@ public class ApplicationService {
                 break;
 
             case "PROCESS":
-                targetStatus = ApplicationStatus.PROCESSING;
                 actionName = "Chuyển xử lý";
+                if (application.getAssignedStaff() == null) {
+                    application.setAssignedStaff(staff);
+                }
                 notificationTitle = "Hồ sơ đang được giải quyết - " + application.getApplicationCode();
                 notificationContent = "Hồ sơ của bạn đang được cán bộ chuyên môn tiến hành giải quyết.";
                 break;
@@ -350,7 +362,6 @@ public class ApplicationService {
                 if (request.getRevisionNotes() == null || request.getRevisionNotes().isBlank()) {
                     throw new BadRequestException("Bắt buộc phải nhập lý do/nội dung yêu cầu bổ sung hồ sơ");
                 }
-                targetStatus = ApplicationStatus.NEED_REVISION;
                 actionName = "Yêu cầu bổ sung hồ sơ";
                 application.setRevisionNotes(request.getRevisionNotes().trim());
                 notificationTitle = "Yêu cầu bổ sung hồ sơ - " + application.getApplicationCode();
@@ -362,7 +373,6 @@ public class ApplicationService {
                 if (request.getRejectionReason() == null || request.getRejectionReason().isBlank()) {
                     throw new BadRequestException("Bắt buộc phải nhập lý do từ chối hồ sơ");
                 }
-                targetStatus = ApplicationStatus.REJECTED;
                 actionName = "Từ chối hồ sơ";
                 application.setRejectionReason(request.getRejectionReason().trim());
                 application.setCompletedAt(LocalDateTime.now());
@@ -372,7 +382,6 @@ public class ApplicationService {
                 break;
 
             case "COMPLETE":
-                targetStatus = ApplicationStatus.COMPLETED;
                 actionName = "Phê duyệt & Hoàn tất";
                 application.setResultSummary(request.getResultSummary());
                 application.setCompletedAt(LocalDateTime.now());
@@ -395,8 +404,6 @@ public class ApplicationService {
             default:
                 throw new BadRequestException("Hành động xử lý không hợp lệ: " + request.getAction());
         }
-
-        validateStatusTransition(application, targetStatus);
 
         ApplicationStatus oldStatus = application.getStatus();
         application.setStatus(targetStatus);

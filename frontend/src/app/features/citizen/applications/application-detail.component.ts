@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { ActivatedRoute, RouterModule } from '@angular/router';
+import { forkJoin } from 'rxjs';
 import { NzAlertModule } from 'ng-zorro-antd/alert';
 import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzCardModule } from 'ng-zorro-antd/card';
@@ -119,24 +120,30 @@ export class ApplicationDetailComponent implements OnInit {
     if (!this.applicationId) return;
 
     this.isResubmitting = true;
-    const file = this.supplementFiles[0]?.rawFile || this.supplementFiles[0]?.originFileObj || this.supplementFiles[0];
+    const filesToUpload: File[] = this.supplementFiles
+      .map(item => item?.rawFile || item?.originFileObj || item)
+      .filter((f): f is File => f instanceof File);
 
-    const uploadAction$ = file instanceof File
-      ? this.applicationService.uploadDocument(this.applicationId, file, file.name)
-      : null;
-
-    if (uploadAction$) {
-      uploadAction$.subscribe({
-        next: () => {
-          this.callResubmit();
-        },
-        error: () => {
-          this.callResubmit();
-        }
-      });
-    } else {
-      this.callResubmit();
+    if (filesToUpload.length === 0) {
+      this.isResubmitting = false;
+      this.message.warning('Không tìm thấy tệp hợp lệ để tải lên.');
+      return;
     }
+
+    const uploads$ = filesToUpload.map(file =>
+      this.applicationService.uploadDocument(this.applicationId!, file, file.name)
+    );
+
+    forkJoin(uploads$).subscribe({
+      next: () => {
+        this.callResubmit();
+      },
+      error: (err) => {
+        this.isResubmitting = false;
+        this.message.error(err?.error?.message || 'Tải lên tệp bổ sung thất bại. Vui lòng thử lại.');
+        this.cdr.detectChanges();
+      }
+    });
   }
 
   private callResubmit(): void {

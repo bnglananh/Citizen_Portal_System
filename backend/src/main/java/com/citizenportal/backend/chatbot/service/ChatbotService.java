@@ -11,7 +11,9 @@ import com.citizenportal.backend.chatbot.repository.ChatConversationRepository;
 import com.citizenportal.backend.chatbot.repository.ChatMessageRepository;
 import com.citizenportal.backend.chatbot.repository.ChatbotSettingRepository;
 import com.citizenportal.backend.common.exception.BadRequestException;
+import com.citizenportal.backend.common.exception.ForbiddenException;
 import com.citizenportal.backend.common.exception.ResourceNotFoundException;
+import com.citizenportal.backend.user.entity.RoleType;
 import com.citizenportal.backend.faq.entity.Faq;
 import com.citizenportal.backend.faq.repository.FaqRepository;
 import com.citizenportal.backend.procedure.entity.Procedure;
@@ -83,9 +85,9 @@ public class ChatbotService {
         String systemInstruction = buildSystemInstruction(currentUser, toneKey);
 
         // 4. Lấy lịch sử hội thoại gần nhất (tối đa 6 tin gần nhất)
-        List<ChatMessage> recentMessages = messageRepository.findByConversationIdOrderByCreatedAtAsc(conversation.getId());
-        List<Map<String, String>> historyList = recentMessages.stream()
-                .limit(6)
+        List<ChatMessage> allMessages = messageRepository.findByConversationIdOrderByCreatedAtAsc(conversation.getId());
+        int fromIdx = Math.max(0, allMessages.size() - 6);
+        List<Map<String, String>> historyList = allMessages.subList(fromIdx, allMessages.size()).stream()
                 .map(m -> Map.of(
                         "senderType", m.getSenderType(),
                         "content", m.getContent()
@@ -127,6 +129,7 @@ public class ChatbotService {
     public ChatConversationDto getConversationHistory(Long conversationId) {
         ChatConversation conversation = conversationRepository.findById(conversationId)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hội thoại với ID: " + conversationId));
+        verifyConversationOwnership(conversation);
 
         List<ChatMessage> messages = messageRepository.findByConversationIdOrderByCreatedAtAsc(conversationId);
         List<ChatMessageResponse> messageDtos = messages.stream()
@@ -230,8 +233,21 @@ public class ChatbotService {
      */
     @Transactional
     public void deleteConversation(Long conversationId) {
-        if (conversationRepository.existsById(conversationId)) {
-            conversationRepository.deleteById(conversationId);
+        conversationRepository.findById(conversationId).ifPresent(conversation -> {
+            verifyConversationOwnership(conversation);
+            conversationRepository.delete(conversation);
+        });
+    }
+
+    private void verifyConversationOwnership(ChatConversation conversation) {
+        if (conversation.getUser() == null) {
+            return;
+        }
+        User currentUser = getCurrentUserOptional()
+                .orElseThrow(() -> new ForbiddenException("Bạn không có quyền truy cập hội thoại này"));
+        boolean isAdmin = currentUser.getRoles().stream().anyMatch(r -> r.getName() == RoleType.ROLE_ADMIN);
+        if (!isAdmin && !conversation.getUser().getId().equals(currentUser.getId())) {
+            throw new ForbiddenException("Bạn không có quyền truy cập hội thoại này");
         }
     }
 

@@ -6,18 +6,19 @@ Hệ thống Dịch vụ công trực tuyến sử dụng chuẩn kiến trúc *
 
 ## 1. Danh Sách Các Endpoints Trong Hệ Thống
 
-### 1.1. Module Xác thực & Tài khoản (`/api/auth`, `/api/users`)
+### 1.1. Module Xác thực & Tài khoản (`/api/auth`, `/api/users`, `/api/admin/users`)
 
 - `POST /api/auth/send-register-otp` — Kiểm tra tính hợp lệ và gửi mã OTP 6 số qua Gmail (kèm cooldown 45s, TTL 5 phút)
 - `POST /api/auth/register` — Đăng ký tài khoản công dân mới (yêu cầu mã `otp` hợp lệ)
 - `POST /api/auth/login` — Đăng nhập hệ thống (trả về JWT Access Token)
-- `POST /api/auth/refresh` — Làm mới Access Token khi hết hạn
 - `GET /api/users/me` — Lấy thông tin tài khoản của người dùng đang đăng nhập
 - `PUT /api/users/me` — Cập nhật thông tin cá nhân (họ tên, SĐT, CCCD, địa chỉ)
 - `POST /api/users/change-password` — Đổi mật khẩu tài khoản
-- `GET /api/admin/users` — [ADMIN] Danh sách tài khoản (phân trang, tìm kiếm, lọc theo vai trò/trạng thái)
+- `GET /api/admin/users` — [ADMIN] Danh sách tài khoản (phân trang, tìm kiếm, lọc theo vai trò)
 - `POST /api/admin/users` — [ADMIN] Tạo tài khoản Cán bộ (Staff) hoặc Admin
-- `PUT /api/admin/users/{id}/status` — [ADMIN] Khóa / Mở khóa tài khoản người dùng
+- `PATCH /api/admin/users/{id}/toggle-status` — [ADMIN] Khóa / Mở khóa tài khoản người dùng
+- `PUT /api/admin/users/{id}/roles` — [ADMIN] Cập nhật danh sách vai trò của người dùng
+- `POST /api/admin/users/{id}/reset-password` — [ADMIN] Đặt lại mật khẩu người dùng
 
 ### 1.2. Module Danh mục & Thủ tục Hành chính (`/api/procedure-categories`, `/api/procedures`)
 
@@ -33,32 +34,30 @@ Hệ thống Dịch vụ công trực tuyến sử dụng chuẩn kiến trúc *
 
 ### 1.3. Module Quản lý Hồ sơ Công dân (`/api/applications`)
 
-- `GET /api/applications` — Danh sách hồ sơ của chính công dân đang đăng nhập
-- `GET /api/applications/{id}` — Chi tiết hồ sơ và các tài liệu đính kèm (có kiểm tra quyền sở hữu)
+- `GET /api/applications/my` — Danh sách hồ sơ của chính công dân đang đăng nhập (hỗ trợ lọc `status` & phân trang)
+- `GET /api/applications/{id}` — Chi tiết hồ sơ, tài liệu đính kèm và lịch sử xử lý (có kiểm tra quyền sở hữu / Staff / Admin)
 - `POST /api/applications/draft` — Khởi tạo hồ sơ nháp (`DRAFT`)
-- `PUT /api/applications/{id}` — Cập nhật dữ liệu biểu mẫu hồ sơ nháp
-- `POST /api/applications/{id}/submit` — Nộp hồ sơ chính thức (`SUBMITTED`)
-- `POST /api/applications/{id}/documents` — Tải lên tài liệu đính kèm vào hồ sơ
-- `DELETE /api/applications/{id}/documents/{docId}` — Xóa tài liệu khỏi hồ sơ nháp
-- `POST /api/applications/{id}/resubmit` — Nộp lại hồ sơ sau khi đã bổ sung tài liệu theo yêu cầu (`RESUBMITTED`)
-- `GET /api/applications/track/{applicationCode}` — Tra cứu công khai tiến độ hồ sơ theo mã (`HS2026...`)
+- `POST /api/applications/{id}/documents` — Tải lên tài liệu đính kèm vào hồ sơ (`DRAFT` hoặc `NEED_REVISION`)
+- `DELETE /api/applications/{id}/documents/{documentId}` — Xóa tài liệu khỏi hồ sơ (`DRAFT` hoặc `NEED_REVISION`)
+- `POST /api/applications/{id}/submit` — Nộp hồ sơ chính thức (`DRAFT` ➔ `SUBMITTED`)
+- `POST /api/applications/{id}/resubmit` — Nộp lại hồ sơ sau khi đã bổ sung tài liệu (`NEED_REVISION` ➔ `RESUBMITTED`)
+- `GET /api/applications/{id}/history` — Lấy lịch sử chuyển đổi trạng thái (Audit Log / Timeline)
+- `GET /api/applications/public/track/{code}` — Tra cứu công khai tiến độ hồ sơ theo mã (`HS2026...`, không cần đăng nhập)
+- `GET /api/applications/download?filePath=...` — Tải/xem tệp tài liệu đính kèm hoặc kết quả (có chống Path Traversal)
 
 ### 1.4. Module Xử lý Hồ sơ Cán bộ (`/api/staff/applications`)
 
-- `GET /api/staff/applications` — [STAFF/ADMIN] Danh sách toàn bộ hồ sơ cần xử lý (lọc theo trạng thái, từ khóa)
-- `GET /api/staff/applications/{id}` — [STAFF/ADMIN] Xem chi tiết hồ sơ để thẩm định
-- `POST /api/staff/applications/{id}/receive` — Tiếp nhận hồ sơ (`SUBMITTED` / `RESUBMITTED` ➔ `IN_PROGRESS`)
-- `POST /api/staff/applications/{id}/request-revision` — Yêu cầu người dân bổ sung giấy tờ (`IN_PROGRESS` ➔ `NEED_REVISION`)
-- `POST /api/staff/applications/{id}/reject` — Từ chối hồ sơ (`IN_PROGRESS` ➔ `REJECTED`)
-- `POST /api/staff/applications/{id}/complete` — Phê duyệt & Hoàn tất hồ sơ (`IN_PROGRESS` ➔ `COMPLETED`) kèm đính kèm kết quả
+- `GET /api/staff/applications` — [STAFF/ADMIN] Danh sách toàn bộ hồ sơ cần xử lý (lọc theo `status`, `keyword`, phân trang)
+- `POST /api/staff/applications/{id}/action-simple` — [STAFF/ADMIN] Thực hiện hành động xử lý JSON (`RECEIVE`, `PROCESS`, `REQUEST_REVISION`, `REJECT`, `COMPLETE`)
+- `POST /api/staff/applications/{id}/action` — [STAFF/ADMIN] Thực hiện hành động xử lý dạng `multipart/form-data` kèm tệp kết quả điện tử (`data` + `resultFile`)
 
-### 1.5. Module Lịch sử xử lý & Thông báo (`/api/applications/{id}/history`, `/api/notifications`)
+### 1.5. Module Thông báo (`/api/notifications`)
 
-- `GET /api/applications/{id}/history` — Lấy danh sách lịch sử chuyển đổi trạng thái (Audit Log / Timeline)
-- `GET /api/notifications` — Danh sách thông báo in-app của tài khoản hiện tại
+- `GET /api/notifications` — Danh sách thông báo in-app của tài khoản hiện tại (phân trang)
+- `GET /api/notifications/recent` — Lấy 10 thông báo mới nhất cho thanh chuông thông báo
 - `GET /api/notifications/unread-count` — Đếm số thông báo chưa đọc
-- `PUT /api/notifications/{id}/read` — Đánh dấu 1 thông báo là đã đọc
-- `PUT /api/notifications/read-all` — Đánh dấu tất cả thông báo là đã đọc
+- `PATCH /api/notifications/{id}/read` — Đánh dấu 1 thông báo là đã đọc
+- `PATCH /api/notifications/read-all` — Đánh dấu tất cả thông báo là đã đọc
 
 ### 1.6. Module Báo cáo & Thống kê Dashboard (`/api/dashboard`)
 
@@ -68,25 +67,27 @@ Hệ thống Dịch vụ công trực tuyến sử dụng chuẩn kiến trúc *
 
 ### 1.7. Module Trợ lý Ảo AI Chatbot & FAQ (`/api/chat`, `/api/faqs`)
 
-- `POST /api/chat/ask` — Gửi câu hỏi cho Trợ lý AI (tích hợp context thủ tục, FAQ và hồ sơ người dùng)
+- `POST /api/chat/message` — Gửi câu hỏi cho Trợ lý AI (tích hợp context thủ tục, FAQ và hồ sơ cá nhân nếu đã đăng nhập)
+- `GET /api/chat/history/{conversationId}` — Lấy lịch sử chi tiết của một cuộc hội thoại (có kiểm tra quyền sở hữu)
+- `DELETE /api/chat/history/{conversationId}` — Xóa cuộc hội thoại (có kiểm tra quyền sở hữu)
+- `GET /api/chat/quick-prompts` — Lấy danh sách câu hỏi gợi ý nhanh (Public)
 - `GET /api/chat/persona` — Lấy thông tin phong cách xưng hô hiện tại của Chatbot (Public)
 - `GET /api/chat/admin/settings` — [ADMIN] Lấy cấu hình xưng hô hiện tại
 - `PUT /api/chat/admin/settings` — [ADMIN] Cập nhật phong cách xưng hô cho Chatbot
 - `GET /api/faqs` — Lấy danh sách câu hỏi thường gặp FAQ (Public)
-- `GET /api/admin/faqs` — [ADMIN] Danh sách câu hỏi FAQ
-- `POST /api/admin/faqs` — [ADMIN] Tạo câu hỏi FAQ mới
-- `PUT /api/admin/faqs/{id}` — [ADMIN] Cập nhật câu hỏi FAQ
-- `DELETE /api/admin/faqs/{id}` — [ADMIN] Xóa câu hỏi FAQ
+- `POST /api/faqs` — [ADMIN] Tạo câu hỏi FAQ mới
+- `PUT /api/faqs/{id}` — [ADMIN] Cập nhật câu hỏi FAQ
+- `DELETE /api/faqs/{id}` — [ADMIN] Xóa câu hỏi FAQ
 
 ### 1.8. Module Hỗ trợ Khẩn cấp Trực tiếp Cán bộ - Công dân (`/api/support`)
 
-- `GET /api/support/citizen/current` — [CITIZEN] Lấy phiên hỗ trợ đang mở hoặc tự động phân công ngẫu nhiên một Cán bộ tiếp nhận
+- `GET /api/support/citizen/current` — [CITIZEN] Lấy phiên hỗ trợ đang mở (`OPEN`) hoặc khởi tạo phiên mới ở hàng chờ cán bộ trực ban
 - `GET /api/support/citizen/conversations/{id}/messages` — [CITIZEN] Tải toàn bộ tin nhắn trao đổi trong phiên
 - `POST /api/support/citizen/conversations/{id}/messages` — [CITIZEN] Gửi tin nhắn kèm đính kèm tệp / hình ảnh (`multipart/form-data`)
 - `POST /api/support/citizen/conversations/{id}/resolve` — [CITIZEN] Đánh dấu hoàn tất phiên hỗ trợ khẩn cấp
-- `GET /api/support/staff/conversations` — [STAFF] Lấy danh sách các cuộc trò chuyện được phân công cho chính cán bộ đó (độc quyền phân công, Admin và cán bộ khác không có quyền xem/trả lời)
+- `GET /api/support/staff/conversations` — [STAFF] Lấy danh sách các phiên chờ tiếp nhận và phiên đang phụ trách bởi chính cán bộ đó (Admin và cán bộ khác không có quyền truy cập phiên đã có người nhận)
 - `GET /api/support/staff/conversations/{id}/messages` — [STAFF] Tải chi tiết tin nhắn trong cuộc trò chuyện
-- `POST /api/support/staff/conversations/{id}/messages` — [STAFF] Cán bộ gửi phản hồi và gửi tài liệu / hình ảnh hướng dẫn (`multipart/form-data`)
+- `POST /api/support/staff/conversations/{id}/messages` — [STAFF] Cán bộ gửi phản hồi (tự động gán độc quyền phiên nếu đang ở hàng chờ) kèm tệp / hình ảnh (`multipart/form-data`)
 - `POST /api/support/staff/conversations/{id}/resolve` — [STAFF] Cán bộ đóng phiên hỗ trợ sau khi đã giải quyết sự cố
 
 ---
@@ -101,9 +102,9 @@ Hệ thống Dịch vụ công trực tuyến sử dụng chuẩn kiến trúc *
   "data": {
     "id": 1,
     "applicationCode": "HS202600001",
-    "status": "IN_PROGRESS",
+    "status": "RECEIVED",
     "procedureName": "Đăng ký khai sinh",
-    "createdAt": "2026-09-15T08:30:00Z"
+    "createdAt": "2026-09-15T08:30:00"
   },
   "message": "Tiếp nhận hồ sơ thành công"
 }
@@ -127,9 +128,9 @@ Hệ thống Dịch vụ công trực tuyến sử dụng chuẩn kiến trúc *
 ```json
 {
   "success": false,
-  "code": "INVALID_STATE_TRANSITION",
+  "errorCode": "INVALID_STATUS_TRANSITION",
   "message": "Không thể hoàn tất hồ sơ khi chưa được tiếp nhận xử lý",
-  "timestamp": "2026-09-16T15:30:00Z"
+  "timestamp": "2026-09-16T15:30:00"
 }
 ```
 
