@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, inject } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 import { NzButtonModule } from 'ng-zorro-antd/button';
@@ -36,6 +36,7 @@ export class LoginComponent {
   private authService = inject(AuthService);
   private router = inject(Router);
   private message = inject(NzMessageService);
+  private cdr = inject(ChangeDetectorRef);
 
   loginForm: FormGroup = this.fb.group({
     username: ['', [Validators.required]],
@@ -78,6 +79,7 @@ export class LoginComponent {
           this.router.navigate(['/citizen/dashboard']);
         }
         this.isLoading = false;
+        this.cdr.detectChanges();
       },
       error: (err) => {
         this.isLoading = false;
@@ -89,12 +91,23 @@ export class LoginComponent {
         }
         this.errorMessage = msg;
         this.message.error(msg);
+        this.cdr.detectChanges();
       }
     });
   }
 
-  fillQuickAccount(type: 'admin' | string = 'admin'): void {
-    this.loginForm.patchValue({ username: 'admin', password: 'admin123' });
-    this.selectedTab = 1;
+  fillQuickAccount(type: 'citizen' | 'staff' | 'admin' = 'admin'): void {
+    if (type === 'citizen') {
+      this.loginForm.patchValue({ username: 'citizen', password: 'citizen123' });
+      this.selectedTab = 0;
+    } else if (type === 'staff') {
+      this.loginForm.patchValue({ username: 'staff', password: 'staff123' });
+      this.selectedTab = 1;
+    } else {
+      this.loginForm.patchValue({ username: 'admin', password: 'admin123' });
+      this.selectedTab = 1;
+    }
+    this.errorMessage = '';
+    this.cdr.detectChanges();
   }
 }

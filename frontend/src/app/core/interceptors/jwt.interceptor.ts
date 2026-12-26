@@ -6,7 +6,7 @@ export const jwtInterceptor: HttpInterceptorFn = (req, next) => {
   const tokenService = inject(TokenService);
   const token = tokenService.getToken();
 
-  if (token) {
+  if (token && !tokenService.isTokenExpired(token)) {
     const clonedReq = req.clone({
       setHeaders: {
         Authorization: `Bearer ${token}`,

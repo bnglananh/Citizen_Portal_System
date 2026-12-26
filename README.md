@@ -24,16 +24,17 @@ Hệ thống được xây dựng hoàn chỉnh với **3 phân quyền người
 - 📊 **Staff Dashboard**: Thống kê khối lượng công việc, hồ sơ chờ tiếp nhận, đang xử lý, quá hạn.
 - 🗂️ **Quản lý & Xử lý hồ sơ**:
   - Xem danh sách hồ sơ có phân trang chuyên nghiệp, lọc theo trạng thái và tìm kiếm nhanh.
-  - **Tiếp nhận hồ sơ** (`SUBMITTED` / `RESUBMITTED` ➔ `RECEIVED` / `PROCESSING`).
-  - **Yêu cầu bổ sung hồ sơ** (`PROCESSING` ➔ `NEED_REVISION`) kèm lý do cụ thể.
-  - **Từ chối hồ sơ** (`PROCESSING` ➔ `REJECTED`) kèm lý do và căn cứ pháp lý.
+  - **Tiếp nhận hồ sơ** (`SUBMITTED` ➔ `RECEIVED`).
+  - **Chuyển xử lý chuyên môn** (`RECEIVED` / `RESUBMITTED` ➔ `PROCESSING`).
+  - **Yêu cầu bổ sung hồ sơ** (`RECEIVED` / `PROCESSING` / `RESUBMITTED` ➔ `NEED_REVISION`) kèm lý do cụ thể.
+  - **Từ chối hồ sơ** (`SUBMITTED` / `RECEIVED` / `PROCESSING` / `RESUBMITTED` ➔ `REJECTED`) kèm lý do và căn cứ pháp lý.
   - **Phê duyệt & Hoàn tất** (`PROCESSING` ➔ `COMPLETED`) kèm đối chiếu lệ phí / biên lai và đính kèm file kết quả bản điện tử.
 - 📜 **Nhật ký xử lý (Audit History)**: Tự động ghi lại từng bước thao tác (ai đổi trạng thái, lúc nào, lý do gì) đảm bảo tính minh bạch.
 
 ### 🛠️ C. Phân Hệ Quản Trị Viên (Admin Portal)
 
 - 📈 **Admin Dashboard**: Thống kê tổng thể toàn hệ thống (Tổng người dùng, tổng thủ tục, tổng hồ sơ, biểu đồ tỷ lệ trạng thái, xu hướng nộp hồ sơ theo tháng, thời gian xử lý trung bình).
-- 👥 **Quản lý Người dùng**: Danh sách tài khoản có phân trang, bật/tắt kích hoạt tài khoản nhanh, tạo mới tài khoản Cán bộ / Admin.
+- 👥 **Quản lý Người dùng**: Danh sách tài khoản có phân trang, bật/tắt kích hoạt tài khoản nhanh, tạo mới tài khoản Cán bộ / Admin, phân quyền vai trò và đặt lại mật khẩu.
 - 📁 **Quản lý Danh mục Lĩnh vực**: Thêm, sửa, xóa các nhóm lĩnh vực hành chính (Tư pháp, Đất đai, Xây dựng, Hộ tịch...), gắn icon trực quan và bật/tắt hiển thị.
 - 📄 **Quản lý Thủ tục Hành chính**: CRUD thủ tục hành chính, cấu hình thành phần hồ sơ bắt buộc/tùy chọn, thiết lập lệ phí & thời hạn giải quyết.
 - 💡 **Quản lý Bộ câu hỏi FAQ**: CRUD các câu hỏi thường gặp và câu trả lời chuẩn phục vụ người dân và đào tạo Chatbot AI.
@@ -53,10 +54,10 @@ Hệ thống được xây dựng hoàn chỉnh với **3 phân quyền người
 
 ### 🆘 F. Kênh Hỗ Trợ Khẩn Cấp Trực Tiếp Với Cán Bộ (Live Support Chat)
 
-- 💬 **Cửa sổ Chat Trực Tiếp Khẩn Cấp**: Dành riêng cho người dân khi gặp sự cố kỹ thuật hoặc trục trặc gấp trong quá trình nộp hồ sơ trực tuyến.
-- 🎲 **Phân công Cán bộ Ngẫu nhiên (Random Staff Assignment)**: Khi công dân mở phiên hỏi đáp, hệ thống tự động gán ngẫu nhiên một Cán bộ chuyên trách (`ROLE_STAFF`). Cuộc trò chuyện này được giữ độc quyền cho cán bộ đó, Admin và các cán bộ khác hoàn toàn không có quyền xem hay trả lời để đảm bảo tính riêng tư và chuyên môn xử lý.
-- 📎 **Đính kèm Đa phương tiện & Tài liệu**: Cho phép cả người dân và cán bộ tải lên hình ảnh minh chứng (JPG, PNG) và tài liệu pháp lý (PDF, Word, DOCX) trực tiếp trong luồng chat.
-- 🖥️ **Bàn làm việc Cán bộ (Staff Workspace)**: Cán bộ có thanh điều hướng riêng bên sidebar (*"Tin nhắn hỗ trợ (Khẩn cấp)"* tại `/staff/support-chat`), quản lý danh sách các công dân được phân công, gửi phản hồi và bấm hoàn tất phiên hỗ trợ. Role Admin không có menu này và bị chặn truy cập.
+- 💬 **Cửa sổ Chat Trực Tiếp Khẩn Cấp**: Dành riêng cho người dân (ẩn với tài khoản Staff/Admin) khi gặp sự cố kỹ thuật hoặc trục trặc gấp trong quá trình nộp hồ sơ trực tuyến.
+- 🎯 **Tiếp nhận & Gán Độc Quyền (First-Claim Exclusive Assignment)**: Khi công dân mở phiên hỗ trợ, hệ thống khởi tạo phiên ở hàng chờ (`staff = null`) hiển thị cho các cán bộ trực ban (`ROLE_STAFF`). Ngay khi cán bộ đầu tiên gửi phản hồi, phiên được gán độc quyền cho cán bộ đó; các cán bộ khác và Admin hoàn toàn không có quyền xem hay trả lời để đảm bảo tính riêng tư và chuyên môn xử lý.
+- 📎 **Đính kèm Đa phương tiện & Tài liệu**: Cho phép cả người dân và cán bộ tải lên hình ảnh minh chứng (JPG, PNG) và tài liệu pháp lý (PDF, Word, DOCX) trực tiếp trong luồng chat (có kiểm tra định dạng & chống Path Traversal).
+- 🖥️ **Bàn làm việc Cán bộ (Staff Workspace)**: Cán bộ có thanh điều hướng riêng bên sidebar (*"Tin nhắn hỗ trợ (Khẩn cấp)"* tại `/staff/support-chat`), quản lý danh sách phiên chờ tiếp nhận và phiên đang phụ trách, gửi phản hồi và bấm hoàn tất phiên hỗ trợ. Role Admin không có menu này và bị chặn truy cập cả ở Frontend lẫn Backend.
 
 ---
 
@@ -66,9 +67,9 @@ Hệ thống đã tạo sẵn dữ liệu mẫu (Seed Data) cho cả 3 vai trò:
 
 | Vai trò | Tên đăng nhập / Email | Mật khẩu mặc định | Ghi chú |
 | :--- | :--- | :--- | :--- |
-| **Quản trị viên (Admin)** | `admin@dichvucong.gov.vn` (hoặc `admin`) | `Admin@123` | Toàn quyền quản trị hệ thống |
-| **Cán bộ xử lý (Staff)** | `staff_001` (hoặc `canbo@dichvucong.gov.vn`) | `Staff@123` | Xử lý và phê duyệt hồ sơ |
-| **Người dân (Citizen)** | `nguyenvana@gmail.com` (hoặc `nguyenvana`) | `User@123` | Nộp và theo dõi hồ sơ |
+| **Quản trị viên (Admin)** | `admin` (`admin@dichvucong.gov.vn`) | `admin123` | Toàn quyền quản trị hệ thống |
+| **Cán bộ xử lý (Staff)** | `staff` (`staff@dichvucong.gov.vn`) hoặc `staff_001` | `staff123` (hoặc `Staff@123` cho `staff_001`) | Xử lý, phê duyệt hồ sơ & hỗ trợ khẩn cấp |
+| **Người dân (Citizen)** | `citizen` (`citizen@gmail.com`) | `citizen123` | Nộp, thanh toán và theo dõi hồ sơ |
 
 ---
 
@@ -179,7 +180,7 @@ Toàn bộ trao đổi dữ liệu giữa Frontend và Backend đều thông qua
 - **Chuẩn hóa phản hồi lỗi**:
 
   ```json
-  { "success": false, "code": "INVALID_STATE_TRANSITION", "message": "...", "timestamp": "..." }
+  { "success": false, "errorCode": "INVALID_STATUS_TRANSITION", "message": "...", "timestamp": "..." }
   ```
 
-- **Bảo mật**: JWT Bearer Token, kiểm tra quyền 2 lớp (Role-based `@PreAuthorize` + Ownership Validation ở Service Layer để chống IDOR).
+- **Bảo mật**: JWT Bearer Token (tự động kiểm tra hạn `exp` phía Frontend và trả chuẩn `401 Unauthorized` phía Backend khi hết hạn/chưa xác thực), kiểm tra quyền 2 lớp (Role-based `@PreAuthorize` + Ownership Validation ở Service Layer để chống IDOR), và chống Path Traversal khi lưu/tải tệp.

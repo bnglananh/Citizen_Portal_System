@@ -3,10 +3,24 @@
 ## 1. Sơ đồ chuyển đổi trạng thái
 
 ```text
-DRAFT → SUBMITTED → RECEIVED → PROCESSING ─┬─→ COMPLETED
-                                            ├─→ REJECTED
-                                            └─→ NEED_REVISION → RESUBMITTED → PROCESSING
+DRAFT ──→ SUBMITTED ─┬─→ RECEIVED ─┬─→ PROCESSING ─┬─→ COMPLETED
+                     │             ├─→ NEED_REVISION ──→ RESUBMITTED ─┬─→ PROCESSING
+                     │             └─→ REJECTED                       ├─→ NEED_REVISION
+                     └─→ REJECTED                                     └─→ REJECTED
 ```
+
+### Ma trận chuyển đổi hợp lệ (`ApplicationStatus.VALID_TRANSITIONS`)
+
+| Trạng thái hiện tại | Các trạng thái đích hợp lệ |
+|---|---|
+| `DRAFT` | `SUBMITTED` |
+| `SUBMITTED` | `RECEIVED`, `REJECTED` |
+| `RECEIVED` | `PROCESSING`, `NEED_REVISION`, `REJECTED` |
+| `PROCESSING` | `COMPLETED`, `NEED_REVISION`, `REJECTED` |
+| `NEED_REVISION` | `RESUBMITTED` |
+| `RESUBMITTED` | `PROCESSING`, `NEED_REVISION`, `REJECTED` |
+| `REJECTED` | *(Trạng thái kết thúc — không cho phép chuyển tiếp)* |
+| `COMPLETED` | *(Trạng thái kết thúc — không cho phép chuyển tiếp)* |
 
 ---
 

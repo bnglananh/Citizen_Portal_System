@@ -48,6 +48,10 @@
           <span>Tra cứu hồ sơ</span>
         </a>
         @if (authService.isAuthenticated()) {
+          <a routerLink="/citizen/dashboard" routerLinkActive="active" class="nav-link-item">
+            <i nz-icon nzType="dashboard" nzTheme="outline"></i>
+            <span>Tổng quan</span>
+          </a>
           <a routerLink="/citizen/applications" routerLinkActive="active" class="nav-link-item">
             <i nz-icon nzType="file-text" nzTheme="outline"></i>
             <span>Hồ sơ của tôi</span>
@@ -97,7 +101,7 @@
             <nz-avatar nzIcon="user" class="user-avatar"></nz-avatar>
             <div class="user-meta">
               <span class="user-name">{{ authService.currentUser()?.fullName || authService.currentUser()?.username }}</span>
-              <span class="user-role-label">Công dân</span>
+              <span class="user-role-label">{{ isAdmin ? 'Quản trị viên' : (isStaffOrAdmin ? 'Cán bộ' : 'Công dân') }}</span>
             </div>
             <i nz-icon nzType="down" class="dropdown-chevron"></i>
           </div>
@@ -105,7 +109,7 @@
           <nz-dropdown-menu #userMenu="nzDropdownMenu">
             <ul nz-menu class="user-dropdown-menu">
               <li nz-menu-item routerLink="/citizen/dashboard">
-                <i nz-icon nzType="dashboard" nzTheme="outline"></i> Bàn làm việc công dân
+                <i nz-icon nzType="dashboard" nzTheme="outline"></i> Tổng quan hồ sơ
               </li>
               <li nz-menu-item routerLink="/citizen/profile">
                 <i nz-icon nzType="idcard" nzTheme="outline"></i> Thông tin tài khoản
@@ -165,7 +169,7 @@
               <i nz-icon nzType="file-text"></i> Hồ sơ của tôi
             </a>
             <a routerLink="/citizen/dashboard" (click)="closeMobileMenu()" class="drawer-nav-item">
-              <i nz-icon nzType="dashboard"></i> Bàn làm việc
+              <i nz-icon nzType="dashboard"></i> Tổng quan hồ sơ
             </a>
             <a routerLink="/citizen/profile" (click)="closeMobileMenu()" class="drawer-nav-item">
               <i nz-icon nzType="idcard"></i> Thông tin cá nhân
@@ -267,7 +271,9 @@
   <!-- Global Floating AI Chatbot -->
   <app-chatbot-widget></app-chatbot-widget>
 
-  <!-- Urgent Direct Support Chat with Officer -->
-  <app-support-chat-widget></app-support-chat-widget>
+  <!-- Urgent Direct Support Chat with Officer (Citizen / Guest only) -->
+  @if (!isStaffOrAdmin) {
+    <app-support-chat-widget></app-support-chat-widget>
+  }
 </nz-layout>
 

@@ -88,15 +88,17 @@
               </div>
             </td>
             <td>
-              @for (role of u.roles; track role) {
-                @if (role === 'ROLE_ADMIN') {
-                  <nz-tag nzColor="gold">Quản trị viên</nz-tag>
-                } @else if (role === 'ROLE_STAFF') {
-                  <nz-tag nzColor="green">Cán bộ</nz-tag>
-                } @else {
-                  <nz-tag nzColor="default">Công dân</nz-tag>
+              <div class="role-tags">
+                @for (role of u.roles; track role) {
+                  @if (role === 'ROLE_ADMIN') {
+                    <nz-tag nzColor="gold">Quản trị viên</nz-tag>
+                  } @else if (role === 'ROLE_STAFF') {
+                    <nz-tag nzColor="green">Cán bộ</nz-tag>
+                  } @else {
+                    <nz-tag nzColor="default">Công dân</nz-tag>
+                  }
                 }
-              }
+              </div>
             </td>
             <td class="text-center">
               <nz-switch [ngModel]="u.enabled" (ngModelChange)="toggleUserStatus(u)" nzSize="small"></nz-switch>

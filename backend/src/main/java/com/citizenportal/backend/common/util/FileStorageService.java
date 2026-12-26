@@ -53,10 +53,16 @@ public class FileStorageService {
 
         try {
             Path targetFolder = this.fileStorageLocation.resolve(subFolder).normalize();
+            if (!targetFolder.startsWith(this.fileStorageLocation)) {
+                throw new BadRequestException("Thư mục lưu trữ không hợp lệ");
+            }
             Files.createDirectories(targetFolder);
 
             String uniqueFileName = UUID.randomUUID() + "_" + originalFileName.replaceAll("[^a-zA-Z0-9.-]", "_");
-            Path targetLocation = targetFolder.resolve(uniqueFileName);
+            Path targetLocation = targetFolder.resolve(uniqueFileName).normalize();
+            if (!targetLocation.startsWith(this.fileStorageLocation)) {
+                throw new BadRequestException("Đường dẫn tệp tin không hợp lệ");
+            }
 
             Files.copy(file.getInputStream(), targetLocation, StandardCopyOption.REPLACE_EXISTING);
 
@@ -68,7 +74,13 @@ public class FileStorageService {
 
     public Resource loadFileAsResource(String relativeFilePath) {
         try {
+            if (relativeFilePath == null || relativeFilePath.isBlank()) {
+                throw new BadRequestException("Đường dẫn tệp tin không hợp lệ");
+            }
             Path filePath = this.fileStorageLocation.resolve(relativeFilePath).normalize();
+            if (!filePath.startsWith(this.fileStorageLocation)) {
+                throw new BadRequestException("Đường dẫn tệp tin không hợp lệ");
+            }
             Resource resource = new UrlResource(filePath.toUri());
             if (resource.exists() && resource.isReadable()) {
                 return resource;
@@ -82,7 +94,14 @@ public class FileStorageService {
 
     public boolean deleteFile(String relativeFilePath) {
         try {
+            if (relativeFilePath == null || relativeFilePath.isBlank()) {
+                return false;
+            }
             Path filePath = this.fileStorageLocation.resolve(relativeFilePath).normalize();
+            if (!filePath.startsWith(this.fileStorageLocation)) {
+                log.warn("Chặn yêu cầu xóa tệp ngoài thư mục uploads: {}", relativeFilePath);
+                return false;
+            }
             return Files.deleteIfExists(filePath);
         } catch (IOException ex) {
             log.error("Lỗi khi xóa tệp: {}", relativeFilePath, ex);

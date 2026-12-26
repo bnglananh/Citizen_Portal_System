@@ -7,7 +7,8 @@ roles ─┬─ user_roles ─┬─ users ─┬─ applications ─┬─ appl
        │              │         │                ├─ application_history
        │              │         │                └─ notifications
        │              │         ├─ notifications
-       │              │         └─ chat_conversations ─ chat_messages
+       │              │         ├─ chat_conversations ─── chat_messages
+       │              │         └─ support_conversations ─ support_messages
        │              │
 procedure_categories ─ procedures ─┬─ procedure_required_documents
                                     └─ applications
@@ -44,7 +45,7 @@ chatbot_settings (bảng lưu cấu hình tham số hệ thống và persona xư
 ## 3. Các Quy Chuẩn & Ràng Buộc Cơ Sở Dữ Liệu
 
 1. **`applications.status`**:
-   - Sử dụng kiểu dữ liệu ENUM (`DRAFT`, `SUBMITTED`, `IN_PROGRESS`, `NEED_REVISION`, `RESUBMITTED`, `REJECTED`, `COMPLETED`).
+   - Sử dụng kiểu dữ liệu ENUM (`DRAFT`, `SUBMITTED`, `RECEIVED`, `PROCESSING`, `NEED_REVISION`, `RESUBMITTED`, `REJECTED`, `COMPLETED`).
    - Mọi chuyển đổi trạng thái phải tuân thủ nghiêm ngặt máy trạng thái (State Machine) ở Service Layer.
 
 2. **`applications.application_code`**:
@@ -61,7 +62,8 @@ chatbot_settings (bảng lưu cấu hình tham số hệ thống và persona xư
    - Bảng này hoạt động theo nguyên tắc **Append-only** (chỉ INSERT), nghiêm cấm mọi thao tác UPDATE hoặc DELETE tại tầng Service.
 
 6. **Độc quyền phiên hỗ trợ khẩn cấp (`support_conversations`)**:
-   - Cán bộ được phân công ngẫu nhiên khi khởi tạo phiên; truy vấn danh sách lọc nghiêm ngặt theo `staff_id = currentUserId` để đảm bảo cán bộ khác không thấy phiên đã có người phụ trách.
+   - Khi công dân khởi tạo phiên mới, `staff_id` để `NULL` (trạng thái chờ cán bộ tiếp nhận); ngay khi cán bộ `ROLE_STAFF` đầu tiên gửi phản hồi, `staff_id` được gán cố định cho cán bộ đó.
+   - Truy vấn danh sách lọc nghiêm ngặt theo `staff_id IS NULL OR staff_id = currentStaffId` để đảm bảo cán bộ khác không thấy phiên đã có người phụ trách, và Admin không được truy cập.
    - Tài liệu đính kèm lưu an toàn theo quy chuẩn lưu trữ tập trung của hệ thống tại thư mục `support/`.
 
 

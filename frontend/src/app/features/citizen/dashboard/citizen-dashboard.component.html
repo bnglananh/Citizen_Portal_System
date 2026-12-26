@@ -3,7 +3,7 @@
   <div class="welcome-banner">
     <div class="banner-text">
       <h2>Xin chào, {{ authService.currentUser()?.fullName || 'Công dân' }}!</h2>
-      <p>Chào mừng bạn đến với Bàn làm việc số Cổng Dịch vụ công trực tuyến</p>
+      <p>Theo dõi tiến độ giải quyết và quản lý hồ sơ dịch vụ công của bạn</p>
     </div>
     <div class="quick-actions">
       <a nz-button routerLink="/procedures" class="btn-create-app">
@@ -87,7 +87,7 @@
               </strong>
             </td>
             <td><strong>{{ item.procedureName }}</strong></td>
-            <td class="tabular-nums">{{ item.createdAt }}</td>
+            <td class="tabular-nums">{{ item.createdAt | date:'dd/MM/yyyy HH:mm' }}</td>
             <td><app-status-tag [status]="item.status"></app-status-tag></td>
             <td class="text-center">
               <a nz-button nzType="link" [routerLink]="['/citizen/applications', item.id]">
